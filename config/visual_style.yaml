@@ -1,0 +1,49 @@
+# Визуальный стиль серий. Ретро-VHS грейдинг маскирует артефакты генерации.
+# Потребитель: src/infra/ffmpeg.py + этап composer.
+
+frame:
+  width: 1080
+  height: 1920
+  fps: 30
+
+grading:
+  era_1993:
+    filter: vhs
+    vhs:
+      chroma_shift: 2        # px рассинхрона цветовых каналов
+      noise_strength: 18     # зерно VHS
+      scanlines: 0.35
+      saturation: 0.85
+      vignette: 0.4
+  era_2026:
+    filter: clean
+    clean:
+      saturation: 1.1
+      contrast: 1.05
+      sharpen: 0.6
+
+subtitles:
+  style: word_pop            # динамичная пословенная подсветка
+  font: assets/fonts/Inter-Bold.ttf   # TODO: подобрать кириллический шрифт
+  font_size: 92
+  primary_color: "#FFFFFF"
+  highlight_color: "#FFD700"
+  outline: 4
+  position: bottom
+  safe_zone_margin: 280      # px от низа, вне UI Instagram
+
+overlays:
+  quest_counter:
+    enabled: true
+    template: "Копилка: {amount} / {goal} ₽"
+    position: top-left
+  era_badge:
+    enabled: true
+    values: ["1993", "2026"]
+
+output:
+  container: mp4
+  video_codec: libx264
+  video_bitrate: "12M"
+  audio_codec: aac
+  audio_bitrate: "192k"

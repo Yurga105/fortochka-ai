@@ -1,0 +1,22 @@
+# Публикация: Instagram Graph API + Telegram Bot API.
+# Секреты (токены) — ТОЛЬКО в .env. Здесь — поведенческие параметры.
+default:
+  instagram: mock
+  telegram: mock
+
+profiles:
+  instagram:
+    mock:
+      type: mock
+    graph_api:
+      type: instagram_graph
+      api_version: v21.0
+      poll_interval_sec: 5      # опрос статуса контейнера Reels
+      poll_timeout_sec: 120
+      is_ai_generated: true     # обязательный флаг Meta для AI-контента
+  telegram:
+    mock:
+      type: mock
+    bot_api:
+      type: telegram_bot
+      parse_mode: HTML

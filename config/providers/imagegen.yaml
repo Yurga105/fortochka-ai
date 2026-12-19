@@ -1,0 +1,18 @@
+# Профили генерации кадров. Лицо героя залочено: assets/character/reference/.
+profiles:
+  mock:
+    type: mock
+    note: плейсхолдер-кадры с подписью сцены
+  comfyui:
+    type: comfyui
+    base_url: http://127.0.0.1:8188
+    workflow_template: config/comfyui/character_scene.json   # API-формат ComfyUI
+    negative_prompt: >-
+      дефекты лица, морфинг рук, текст на изображении, лишние люди,
+      искажение пропорций
+    width: 1080
+    height: 1920
+  cloud:
+    type: cloud
+    model: flux-pro
+    aspect_ratio: "9:16"

@@ -1,0 +1,3 @@
+# Эталонные сэмплы голоса героя (для XTTS/F5-TTS клонирования):
+# reference.wav (10-30 сек чистой речи).
+# ⛔ LOCK: см. config/character_bible.yaml -> consistency_locks

@@ -1,0 +1,80 @@
+# .clinerules — постоянный контекст проекта «AI Content Factory: Окно в 2026»
+
+> Точка входа для любого AI-агента, работающего с репозиторием.
+> Прочитай целиком перед первым изменением и сверяйся при каждом коммите.
+
+## 1. Что это за проект
+Автономная event-driven фабрика коротких вертикальных видео (Instagram Reels,
+9:16, 1080x1920, 20-30 сек): сериал «Окно в 2026» с непрерывным сюжетом и
+нативной интеграцией партнёрских офферов (CPA/CPS).
+
+Лор: герой — Виктор Петрович, работяга из 1993 года (шахтёр/сварщик/
+изобретатель). Серия = проблема 90-х -> окно в 2026 -> тест продукта (оффер)
+-> возвращение на кухню + клиффхэнгер. Каждая серия учитывает память прошлых
+серий, копилку героя и фазу арки (см. src/domain/models.py -> WorldState).
+
+## 2. Куда смотреть
+- ARCHITECTURE.md — полная архитектура (слои, диаграммы, контракты).
+- docs/pipeline.md — контракты этапов и state machine эпизода.
+- docs/provider_contracts.md — матрица «порт -> адаптеры -> env».
+- src/domain/models.py — единственный источник правды о данных.
+- config/character_bible.yaml — паспорт героя; consistency_locks НЕ менять.
+
+## 3. Золотые правила (нарушение = переработка)
+1. Зависимости направлены строго внутрь: domain <- ports <- pipeline;
+   adapters реализуют ports. Импорт `src.adapters.*` разрешён только в
+   `src/pipeline/**`, `src/cli.py`, `src/main.py`, `src/adapters/**`.
+2. Никаких HTTP-вызовов, SDK и имён вендоров вне `src/adapters/**`. Новый
+   вендор = Protocol в `src/ports/` + модуль `src/adapters/<family>/` + ветка
+   в `registry.py` + mock-адаптер + строки в `.env.example` и
+   `config/providers/<family>.yaml`.
+3. `src/domain/` не знает о БД, сети, ffmpeg и конфигах: только pydantic.
+4. Все внешние операции — async (httpx из `src/infra/http.py`). Запрещены:
+   requests, time.sleep, блокирующие вызовы в event loop (ruff ASYNC).
+5. Логи — только loguru (`from loguru import logger`); print() запрещён (T20).
+6. Конфиг: секреты и выбор провайдеров — .env (`src/infra/settings.py`);
+   поведение — `config/*.yaml`; промпты — `prompts/*.md` (Jinja2).
+7. Статус эпизода переводит ТОЛЬКО PipelineRunner; Stage меняет артефакты,
+   но не пишет в БД.
+8. Идемпотентность: повторный запуск этапа обязан давать тот же результат
+   (артефакты перезаписываются; side effects вне episode запрещены).
+9. Медиа-пути в доменных моделях — относительные (AssetRef.path); в
+   абсолютные конвертирует только `src/infra/paths.py`.
+10. Консистентность героя превыше всего: лицо (assets/character/reference/),
+    голос (character_bible.yaml -> voice) и базовая локация залочены.
+    Не менять референсы/голос без явного указания владельца репозитория.
+11. Instagram: флаг is_ai_generated=true обязателен. Партнёрская ссылка —
+    только в caption и Telegram-«прокладке», НЕ в речи героя.
+
+## 4. Стандарты кода
+- Python 3.11+ (StrEnum, datetime.UTC, `X | None`); целевая версия — 3.12.
+- pydantic v2: model_config, Field(...), model_validator / field_validator.
+- Строгая типизация: все сигнатуры аннотированы; mypy strict — цель.
+- Именование: классы PascalCase, остальное snake_case; файлы адаптеров —
+  `<vendor>_adapter.py`; stage-файлы — по имени этапа.
+- Строки <= 100 символов; импорты сортирует ruff (isort, first-party=src).
+- Docstring публичного модуля/класса = контракт: Вход / Выход / Инварианты.
+- Комментарии и docstrings — на русском; идентификаторы — на английском.
+- Новая доменная модель/валидатор = тест в tests/test_domain_models.py.
+
+## 5. Тесты и проверки перед коммитом
+- `pytest` — зелёный (asyncio_mode=auto; фикстуры-конструкторы make_*).
+- `ruff check src tests scripts` — 0 ошибок.
+- Зависимости — только через pyproject.toml; проверка сборки:
+  `pip install -e ".[dev]" && pytest`.
+
+## 6. Текущее состояние репозитория
+- Milestone 0 (скелет): реализованы domain/models.py, settings, paths,
+  logging, http, ORM-схема; остальное — заглушки NotImplementedError с
+  контрактом в docstring. Бизнес-логика нарочно не написана.
+- Порядок milestone: (1) persistence+runner, (2) story engine, (3) media
+  audio, (4) media video, (5) composer, (6) publisher.
+- Не реализовывай этапы заранее вне явного запроса пользователя.
+
+## 7. Как добавлять фичу (порядок)
+1. Перечитай этот файл + нужный docs/*.md.
+2. Pydantic-модель/валидатор -> тест.
+3. Порт (Protocol) — если затрагивается внешняя система.
+4. Адаптер + mock + ветка в registry.
+5. Stage / runner-интеграция.
+6. ruff + pytest зелёные; обнови docs/, если контракт изменился.

@@ -1,0 +1,48 @@
+# --- Python -----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+src/py.typed
+!src/py.typed
+
+# --- Секреты и окружение -----------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# --- Runtime-данные (генерируются пайплайном) ---------------------------------
+storage/db/
+storage/artifacts/
+storage/renders/
+logs/
+*.log
+
+# --- Большие бинарные артефакты (кроме ассетов персонажа) ----------------------
+*.wav
+*.mp3
+*.mp4
+*.mov
+*.webm
+*.png
+!assets/**/*.png
+*.ttf
+!assets/fonts/*.ttf
+config/comfyui/*.json
+!config/comfyui/.gitkeep
+
+# --- IDE / OS -------------------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+.DS_Store

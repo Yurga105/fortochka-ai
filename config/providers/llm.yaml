@@ -1,0 +1,22 @@
+# Профили LLM. Выбор: env LLM_PROVIDER=<имя профиля>. Секреты — только в .env.
+profiles:
+  mock:
+    type: mock
+    note: детерминированные заглушки для разработки и тестов
+  openai:
+    type: openai
+    model: gpt-4o-mini
+    temperature: 0.8
+    timeout_sec: 90
+    max_output_tokens: 4096
+  groq:
+    type: openai            # Groq — OpenAI-совместимый API (base_url переопределяется)
+    model: llama-3.3-70b-versatile
+    temperature: 0.8
+    timeout_sec: 60
+    base_url: https://api.groq.com/openai/v1
+  ollama:
+    type: ollama
+    model: qwen2.5:14b
+    temperature: 0.8
+    timeout_sec: 300

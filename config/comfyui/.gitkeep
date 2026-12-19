@@ -1,0 +1,2 @@
+# Workflow-шаблоны ComfyUI в API-формате (экспорт: scripts/export_comfyui_workflow.py).
+# character_scene.json — генерация кадра сцены с IPAdapter-референсом лица.

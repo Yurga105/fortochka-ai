@@ -1,0 +1,11 @@
+# Профили STT: пословные тайминги субтитров.
+profiles:
+  mock:
+    type: mock
+    note: равномерное распределение таймингов по словам
+  whisper_local:
+    type: whisper_local      # faster-whisper; extra: pip install -e .[local]
+    model: small
+    language: ru
+    word_timestamps: true
+    compute_type: int8

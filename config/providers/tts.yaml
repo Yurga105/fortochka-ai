@@ -1,0 +1,21 @@
+# Профили TTS. Голос героя залочен в config/character_bible.yaml (voice).
+profiles:
+  mock:
+    type: mock
+    note: тишина заданной длительности
+  edge:
+    type: edge
+    voice: ru-RU-DmitryNeural
+    rate: "+0%"
+    format: wav
+  elevenlabs:
+    type: elevenlabs
+    model: eleven_multilingual_v2
+    stability: 0.5
+    similarity_boost: 0.9
+  xtts:
+    type: xtts
+    # Локальный XTTS/F5-TTS HTTP-сервер; клонирование голоса по референсам
+    # из assets/character/voice/
+    speaker_wav: assets/character/voice/reference.wav
+    language: ru

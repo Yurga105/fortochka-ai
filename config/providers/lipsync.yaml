@@ -1,0 +1,13 @@
+# Профили lip-sync: губы персонажа под готовую аудиодорожку.
+profiles:
+  mock:
+    type: mock
+    note: исходный кадр оборачивается в статичное видео
+  musetalk:
+    type: musetalk
+    base_url: http://localhost:8000
+    fps: 25
+  wav2lip:
+    type: wav2lip
+    base_url: http://localhost:8001
+    pad: 5

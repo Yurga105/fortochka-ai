@@ -1,0 +1,43 @@
+# Общие настройки приложения (не секреты; секреты — только в .env).
+# Загрузчик: src/infra/settings.py (YAML-часть, milestone 1).
+
+app:
+  name: fortochka-ai
+  env: dev
+
+episode:
+  format:
+    width: 1080
+    height: 1920
+    fps: 30
+    duration_sec:
+      min: 20
+      max: 30
+  scenes:
+    canonical_order:
+      - hook
+      - life_90s
+      - window_travel
+      - offer_2026
+      - return_90s
+      - cliffhanger
+
+pipeline:
+  resume_from_failed_stage: true   # реран продолжает с упавшего этапа
+  max_retries: 3
+  retry_backoff_sec: 5
+
+storage:
+  db_dir: storage/db
+  artifacts_dir: storage/artifacts
+  renders_dir: storage/renders
+
+publishing:
+  schedule_cron: "0 12 * * *"      # ежедневная публикация в 12:00
+  platforms:
+    - instagram
+    - telegram
+  instagram:
+    is_ai_generated: true          # обязательный флаг Meta для AI-контента
+  telegram:
+    include_affiliate_link: true   # партнёрская ссылка в посте-«прокладке»
