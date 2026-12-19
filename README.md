@@ -1,0 +1,2 @@
+# fotochka-ai
+content factory
