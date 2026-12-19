@@ -1,0 +1,30 @@
+# Профили провайдеров пула офферов. Выбор: env AFFILIATE_PROVIDER=<имя профиля>.
+# Секреты — только в .env; поведение подбора оффера (selection) — ниже.
+profiles:
+  local_yaml:
+    type: local_yaml
+    offers_file: config/offers.yaml   # путь относительно корня проекта (MVP-пул)
+  mock:
+    type: mock
+    note: детерминированная заглушка для разработки и тестов
+  admitad:
+    type: admitad
+    base_url: https://api.admitad.com
+    timeout_sec: 30
+    rate_limit_per_sec: 2
+  epn:
+    type: epn
+    base_url: https://api.epn.bz
+    timeout_sec: 30
+    rate_limit_per_sec: 2
+
+# Подбор оффера под новую серию (читает story_engine::select_relevant_offer):
+# скор = пересечение тегов оффера с приоритетными тегами фазы арки.
+selection:
+  phase_tags:
+    setup: [household, life]
+    rising: [tools, diy, marketplace]
+    midpoint: [gadget, tech]
+    climax: [bigdream, marketplace]
+    resolution: [marketplace, household]
+  rotation_window: 3     # офферы последних N серий понижаются в приоритете

@@ -1,4 +1,6 @@
-{#- User prompt генерации сценария серии. Рендерится этапом story_engine. -#}
+{#- User prompt генерации сценария серии. Рендерится этапом story_engine.
+    Переменные: episode_number, episode_id, world.*, offer.*,
+    deeplink — трекинг-ссылка с sub_id=episode_id (генерирует код этапа). -#}
 СЕРИЯ №{{ episode_number }} (id: {{ episode_id }}).
 
 ПАМЯТЬ СЕРИАЛА (учти всё перечисленное — сериал с непрерывным сюжетом):
@@ -15,6 +17,10 @@
 - Продукт: {{ offer.name }} ({{ offer.category }})
 - УТП: {{ offer.utp }}
 - Целевое действие: {{ offer.target_action }}
+{% if offer.promo_code %}- Промокод (обязательно проговорить в сцене offer_2026): {{ offer.promo_code }}
+{% endif %}
+ВАЖНО: партнёрскую ссылку НЕ озвучивать и не упоминать в речи героя —
+она публикуется только в caption и Telegram-посте (правило проекта).
 
 ЗАДАЧА: сгенерируй сценарий серии из 6 сцен строго по порядку:
 hook -> life_90s -> window_travel -> offer_2026 -> return_90s -> cliffhanger.
@@ -42,7 +48,7 @@ hook -> life_90s -> window_travel -> offer_2026 -> return_90s -> cliffhanger.
     "instagram_caption": "...",
     "hashtags": ["..."],
     "telegram_post": "...",
-    "cta_url": "{{ offer.affiliate_url }}"
+    "cta_url": "{{ deeplink }}"
   }
 }
 

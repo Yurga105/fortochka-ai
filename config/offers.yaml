@@ -1,0 +1,27 @@
+# Ручной пул партнёрских офферов (MVP-путь, AFFILIATE_PROVIDER=local_yaml).
+# Формат записи = AffiliateOffer (src/domain/models.py) + deeplink_template.
+# deeplink_template обязан содержать {sub_id} — подставляется episode_id серии.
+# Отсутствие deeplink_template -> sub_id автоматически добавится к affiliate_url.
+offers:
+  - id: ozon-tools-1993
+    name: Маркетплейс «Всё на свете»
+    category: tools
+    tags: [tools, marketplace, diy]
+    utp: Доставка набора инструментов за один день — без очередей и блатов
+    target_action: Оформить заказ по ссылке из описания
+    affiliate_url: https://partner.example.com/ozon/tools?id=1993
+    promo_code: OKNO2026
+    deeplink_template: "https://partner.example.com/ozon/tools?id=1993&sub_id={sub_id}"
+    utm_params:
+      utm_source: reels
+      utm_campaign: window_2026
+    notes: "MVP: заменить на реальную партнёрскую ссылку до публикации"
+  - id: ali-smart-gadget
+    name: Гаджет-экспресс
+    category: gadget
+    tags: [gadget, tech]
+    utp: Умный девайс решает проблему героя за один вечер
+    target_action: Оформить заказ по ссылке из описания
+    affiliate_url: https://partner.example.com/ali/gadget?id=7
+    promo_code: OKNO7
+    notes: "MVP: без deeplink_template — sub_id добавится автоматически"

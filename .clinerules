@@ -18,16 +18,21 @@
 - docs/pipeline.md — контракты этапов и state machine эпизода.
 - docs/provider_contracts.md — матрица «порт -> адаптеры -> env».
 - src/domain/models.py — единственный источник правды о данных.
+- src/integrations/affiliate/ — партнёрские CPA-сети: пул офферов и
+  deeplink-и (local_yaml — ручной MVP-пул из config/offers.yaml).
 - config/character_bible.yaml — паспорт героя; consistency_locks НЕ менять.
 
 ## 3. Золотые правила (нарушение = переработка)
 1. Зависимости направлены строго внутрь: domain <- ports <- pipeline;
-   adapters реализуют ports. Импорт `src.adapters.*` разрешён только в
-   `src/pipeline/**`, `src/cli.py`, `src/main.py`, `src/adapters/**`.
-2. Никаких HTTP-вызовов, SDK и имён вендоров вне `src/adapters/**`. Новый
-   вендор = Protocol в `src/ports/` + модуль `src/adapters/<family>/` + ветка
-   в `registry.py` + mock-адаптер + строки в `.env.example` и
-   `config/providers/<family>.yaml`.
+   adapters и integrations реализуют ports. Импорт `src.adapters.*` и
+   `src.integrations.*` разрешён только в `src/pipeline/**`, `src/cli.py`,
+   `src/main.py`, `src/adapters/**`, `src/integrations/**`.
+2. Никаких HTTP-вызовов, SDK и имён вендоров вне `src/adapters/**` и
+   `src/integrations/**`. Медиа-вендор = Protocol в `src/ports/` + модуль
+   `src/adapters/<family>/<vendor>_adapter.py`; партнёрская CPA-сеть =
+   Protocol в `src/ports/` + модуль `src/integrations/<family>/
+   <vendor>_provider.py`. Далее одинаково: ветка в `registry.py` + mock +
+   строки в `.env.example` и `config/providers/<family>.yaml`.
 3. `src/domain/` не знает о БД, сети, ffmpeg и конфигах: только pydantic.
 4. Все внешние операции — async (httpx из `src/infra/http.py`). Запрещены:
    requests, time.sleep, блокирующие вызовы в event loop (ruff ASYNC).
@@ -67,6 +72,10 @@
 - Milestone 0 (скелет): реализованы domain/models.py, settings, paths,
   logging, http, ORM-схема; остальное — заглушки NotImplementedError с
   контрактом в docstring. Бизнес-логика нарочно не написана.
+- Слой affiliate (сверх M0): ports/affiliate + integrations/affiliate
+  (local_yaml и mock — рабочие; admitad/epn — заглушки), registry.affiliate(),
+  select_relevant_offer (подбор оффера под фазу арки). Заглушки: sync.py
+  (импорт пула в БД) и run() этапа story_engine.
 - Порядок milestone: (1) persistence+runner, (2) story engine, (3) media
   audio, (4) media video, (5) composer, (6) publisher.
 - Не реализовывай этапы заранее вне явного запроса пользователя.

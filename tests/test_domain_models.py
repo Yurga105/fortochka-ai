@@ -168,6 +168,26 @@ class TestAffiliateOffer:
         offer = make_offer(utm_params={"utm_source": "reels"})
         assert offer.utm_params["utm_source"] == "reels"
 
+    def test_tags_normalized_and_deduped(self) -> None:
+        offer = make_offer(tags=[" Tools ", "DIY", "tools"])
+        assert offer.tags == ["tools", "diy"]
+
+    def test_blank_tag_rejected(self) -> None:
+        with pytest.raises(ValidationError, match="non-empty"):
+            make_offer(tags=["   "])
+
+    def test_promo_code_optional(self) -> None:
+        assert make_offer().promo_code is None
+
+    def test_promo_code_empty_rejected(self) -> None:
+        with pytest.raises(ValidationError):
+            make_offer(promo_code="")
+
+    def test_source_and_external_id_ok(self) -> None:
+        offer = make_offer(source="admitad", external_id="c42")
+        assert offer.source == "admitad"
+        assert offer.external_id == "c42"
+
 
 # --- Episode ------------------------------------------------------------------
 
@@ -229,6 +249,18 @@ class TestEpisode:
     def test_invalid_id_pattern_rejected(self) -> None:
         with pytest.raises(ValidationError):
             make_episode(id="episode-1")
+
+    def test_deeplink_default_none(self) -> None:
+        assert make_episode().deeplink is None
+
+    def test_deeplink_set_ok(self) -> None:
+        episode = make_episode(deeplink="https://partner.example.com/go?sub_id=ep001")
+        assert episode.deeplink is not None
+        assert str(episode.deeplink).endswith("sub_id=ep001")
+
+    def test_deeplink_invalid_url_rejected(self) -> None:
+        with pytest.raises(ValidationError):
+            make_episode(deeplink="not-a-url")
 
 
 # --- WorldState ---------------------------------------------------------------

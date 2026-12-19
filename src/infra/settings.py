@@ -78,6 +78,13 @@ class AppSettings(BaseSettings):
     tg_bot_token: SecretStr | None = None
     tg_channel_id: str | None = None
 
+    # --- Affiliate: пул партнёрских офферов ------------------------------------------
+    affiliate_provider: str = "local_yaml"
+    admitad_access_token: SecretStr | None = None
+    admitad_base_url: str = "https://api.admitad.com"
+    epn_access_token: SecretStr | None = None
+    epn_base_url: str = "https://api.epn.bz"
+
 
 @lru_cache
 def get_settings() -> AppSettings:

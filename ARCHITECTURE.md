@@ -33,6 +33,7 @@ flowchart LR
     end
     subgraph outside["Внешний мир (изоляция)"]
         ADP["adapters/* (вендоры)"]
+        INT["integrations/affiliate/* (CPA-сети)"]
         REG["adapters/registry.py"]
     end
     subgraph infra["Инфраструктура"]
@@ -48,8 +49,11 @@ flowchart LR
     ST --> PORTS
     ST --> REG
     REG --> ADP
+    REG --> INT
     ADP --> PORTS
+    INT --> PORTS
     ADP --> HTTP
+    INT --> HTTP
     ST --> DM
     RUN --> DB
     DB --> DM
@@ -61,7 +65,8 @@ flowchart LR
 
 - `domain` не импортирует ничего, кроме pydantic.
 - `ports` импортирует только `domain`.
-- `adapters` реализуют `ports`; вендорские SDK/HTTP — только здесь.
+- `adapters` и `integrations` реализуют `ports`; вендорские SDK/HTTP —
+  только в этих двух зонах изоляции (`integrations` — партнёрские CPA-сети).
 - `pipeline` оркестрирует порты и домен; в БД пишет только runner.
 - `infra` — технический фундамент; не знает о пайплайне.
 
@@ -85,7 +90,7 @@ stateDiagram-v2
 
 | # | Этап (Stage) | requires -> produces | Вход | Выход / артефакты |
 |---|--------------|----------------------|------|-------------------|
-| 1 | `story_engine` | PLANNED -> SCRIPTED | WorldState, Offer | `script.json`: scenes, caption |
+| 1 | `story_engine` | PLANNED -> SCRIPTED | WorldState, пул офферов | `script.json`: scenes, caption, deeplink |
 | 2 | `media_audio` | SCRIPTED -> AUDIO_READY | scenes[].voiceover_text | `voice.wav`, `subtitles.srt`, word_timings |
 | 3 | `media_video` | AUDIO_READY -> VIDEO_READY | visual_prompt, face ref | `frame_*.png`, `clip_*.mp4` |
 | 4 | `composer` | VIDEO_READY -> COMPOSED | clips + srt + style | `storage/renders/{id}.mp4` (9:16) |
@@ -96,8 +101,8 @@ stateDiagram-v2
 
 ## 4. Ports & Adapters (изоляция внешних систем)
 
-| Порт (src/ports/) | Адаптеры (src/adapters/) | Env-выбор | Назначение |
-|-------------------|--------------------------|-----------|------------|
+| Порт (src/ports/) | Реализации (src/adapters/ + src/integrations/) | Env-выбор | Назначение |
+|-------------------|-----------------------------------------------|-----------|------------|
 | `LLMProvider` | openai / ollama / mock | `LLM_PROVIDER` | сценарий, caption (structured outputs) |
 | `TTSProvider` | edge / elevenlabs / xtts / mock | `TTS_PROVIDER` | озвучка одним голосом |
 | `SubtitleTimingsProvider` | whisper_local / mock | `STT_PROVIDER` | пословные тайминги субтитров |
@@ -105,10 +110,15 @@ stateDiagram-v2
 | `LipSyncProvider` | musetalk / mock | `LIPSYNC_PROVIDER` | губы под аудиодорожку |
 | `VideoHostProvider` | s3_r2 / mock | `S3_*` | публичный URL mp4 для IG |
 | `SocialPublisher` | instagram_graph / telegram_bot / mock | `IG_*`, `TG_*` | публикация Reels и поста |
+| `AffiliateProvider` | local_yaml / mock (admitad, epn — заглушки) | `AFFILIATE_PROVIDER` | пул офферов + deeplink (sub_id=episode_id) |
 
 Сборка зависимостей — `src/adapters/registry.py` (фабрика по профилям из
 `.env` + `config/providers/*.yaml`). Groq и прочие OpenAI-совместимые API
-переиспользуют openai-адаптер через `base_url`.
+переиспользуют openai-адаптер через `base_url`. Партнёрские CPA-сети живут
+в отдельной зоне изоляции `src/integrations/**` (файлы `<vendor>_provider.py`,
+общий ABC `BaseAffiliateProvider`), но подчиняются тем же правилам; MVP-пул —
+ручной `config/offers.yaml` (профиль `local_yaml`), синхронизация с сетями —
+`OfferSyncService` (заглушка до M1).
 
 ## 5. Данные
 
@@ -125,6 +135,7 @@ stateDiagram-v2
 |----------|--------------|------------|
 | `.env` (pydantic-settings) | секреты, выбор провайдеров, `DB_URL` | `infra/settings.py` |
 | `config/app.yaml` | формат эпизода, лимиты, расписание | runner, publisher |
+| `config/offers.yaml` | ручной MVP-пул офферов + deeplink-шаблоны | `integrations/affiliate/local_yaml` |
 | `config/character_bible.yaml` | паспорт героя, лор, consistency_locks | story_engine, промпты |
 | `config/visual_style.yaml` | VHS-грейдинг, субтитры, оверлеи | composer |
 | `config/providers/*.yaml` | параметры профилей вендоров | adapters |
@@ -156,7 +167,8 @@ edge-tts · openai · boto3 · tenacity. Dev: pytest, pytest-asyncio, ruff, mypy
 
 ## 10. Дорожная карта
 
-- **M0 (готово)**: скелет — домен, порты, адаптеры-заглушки, конфиги, промпты.
+- **M0 (готово)**: скелет — домен, порты, адаптеры-заглушки, конфиги, промпты
+  (+ слой affiliate: ручной local_yaml-пул, подбор оффера, deeplink).
 - **M1**: persistence + runner (реальные БД-репозитории, resume).
 - **M2**: story engine (LLM-генерация сценария по схеме Episode).
 - **M3**: media audio (Edge-TTS + Whisper, srt/ass).

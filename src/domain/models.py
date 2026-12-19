@@ -148,12 +148,24 @@ class AffiliateOffer(BaseModel):
     id: str = Field(min_length=1, pattern=r"^[a-z0-9_-]+$")
     name: str = Field(min_length=1, description="напр. «Маркетплейс X»")
     category: str = Field(default="other")
+    tags: list[str] = Field(default_factory=list, description="для подбора под фазу сюжетной арки")
     utp: str = Field(min_length=1, description="УТП: чем продукт спасает героя")
     target_action: str = Field(min_length=1, description="целевое действие: order/install/signup")
+    promo_code: str | None = Field(default=None, min_length=1, description="промокод для озвучки")
     affiliate_url: HttpUrl
     utm_params: dict[str, str] = Field(default_factory=dict)
     status: OfferStatus = OfferStatus.ACTIVE
+    source: str = Field(default="manual", description="local | manual | admitad | epn")
+    external_id: str | None = Field(default=None, description="id кампании в партнёрской сети")
     notes: str = ""
+
+    @field_validator("tags")
+    @classmethod
+    def _normalize_tags(cls, value: list[str]) -> list[str]:
+        normalized = [tag.strip().lower() for tag in value]
+        if any(not tag for tag in normalized):
+            raise ValueError("tags must be non-empty after strip")
+        return list(dict.fromkeys(normalized))
 
     def tracked_url(self) -> str:
         """affiliate_url с добавленными utm_params (query-строкой).
@@ -224,6 +236,10 @@ class Episode(BaseModel):
     status: EpisodeStatus = EpisodeStatus.PLANNED
     offer_id: str | None = None
     offer: AffiliateOffer | None = Field(default=None, description="снапшот оффера серии")
+    deeplink: HttpUrl | None = Field(
+        default=None,
+        description="трекинг-ссылка серии (sub_id = episode.id); источник истины для publisher",
+    )
     scenes: list[Scene] = Field(default_factory=list)
     caption: PostCaption | None = None
     audio_track: AssetRef | None = Field(default=None, description="итоговая озвучка")
