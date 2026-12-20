@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Окно в 2026 — витрина пилота</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+{% set char = bible.character %}
+<header class="topbar">
+  <div class="brand">🪟 «{{ bible.meta.series_title }}» · витрина пилота</div>
+  <div class="hero">{{ char.name }}, {{ char.age }} · {{ char.era }}</div>
+</header>
+
+<main class="layout">
+  <!-- Симулятор Instagram Reels 9:16 -->
+  <section class="stage">
+    <div class="phone">
+      <div class="screen">
+        {% if pilot and pilot.avatar_url %}
+        <img class="avatar" src="{{ pilot.avatar_url }}" alt="{{ char.name }}">
+        {% else %}
+        <div class="avatar placeholder">
+          <div class="placeholder-icon">🖼️</div>
+          <div class="placeholder-note">assets/character/avatar_ref.jpg<br>не найден — плейсхолдер</div>
+        </div>
+        {% endif %}
+        <div class="screen-top">
+          <div class="ep-title">{{ pilot.episode.title if pilot else 'Пилот не собран' }}</div>
+          <div class="ep-badge">ep001 · {{ pilot.episode.status if pilot else '—' }}</div>
+        </div>
+        <div class="subtitles" id="subtitles">
+          {% if pilot %}<span class="hint">Нажмите ▶ — озвучка edge-tts, голос {{ bible.voice.edge_tts_voice }}</span>{% endif %}
+        </div>
+        <div class="controls">
+          <button id="btn-prev" title="Предыдущая сцена">⏮</button>
+          <button id="btn-play" class="play" title="Играть / пауза">▶</button>
+          <button id="btn-next" title="Следующая сцена">⏭</button>
+          <div class="progress"><div class="bar" id="progress-bar"></div></div>
+        </div>
+        <div class="scene-strip" id="scene-strip"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Пульт управления -->
+  <aside class="panel">
+    {% if error %}
+    <div class="banner">⚠️ Сборка пилота не удалась: {{ error }}<br>Проверьте интернет (edge-tts) и нажмите «Пересобрать».</div>
+    {% endif %}
+
+    <section class="card">
+      <h2>Паспорт героя</h2>
+      <p><b>{{ char.name }}</b>, {{ char.age }} лет, {{ char.era }}</p>
+      <ul class="tags">{% for t in char.personality.traits %}<li>{{ t }}</li>{% endfor %}</ul>
+      <h3>Коронные фразы</h3>
+      <ul class="quotes">{% for p in char.personality.catchphrases %}<li>«{{ p }}»</li>{% endfor %}</ul>
+      <p class="muted">Голос (LOCK): {{ bible.voice.edge_tts_voice }} · Лицо (LOCK): {{ bible.visual_identity.reference_image }}</p>
+    </section>
+
+    {% if pilot %}
+    <section class="card">
+      <h2>Серия</h2>
+      <table class="scenes">
+        <thead><tr><th>#</th><th>Тип</th><th>Сцена</th><th>Сек</th></tr></thead>
+        <tbody>
+        {% for s in pilot.episode.scenes %}
+        <tr data-scene="{{ loop.index0 }}">
+          <td>{{ loop.index }}</td><td>{{ s.scene_type }}</td><td>{{ s.title }}</td>
+          <td>{{ '%.1f' | format(s.duration_sec) }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <p>Итого: {{ pilot.episode.scenes | sum(attribute='duration_sec') | round(1) }} с · статус {{ pilot.episode.status }}</p>
+
+      {% if pilot.episode.offer %}
+      <h3>Оффер</h3>
+      <p><b>{{ pilot.episode.offer.name }}</b> — {{ pilot.episode.offer.utp }}</p>
+      <p>Промокод: <code>{{ pilot.episode.offer.promo_code }}</code> · Целевое действие: {{ pilot.episode.offer.target_action }}</p>
+      <p>Deeplink: <code id="deeplink">{{ pilot.episode.deeplink }}</code>
+        <button id="btn-copy" class="mini">Копировать</button></p>
+      {% endif %}
+
+      {% if pilot.episode.caption %}
+      <h3>Публикация</h3>
+      <p class="muted">{{ pilot.episode.caption.instagram_caption }}</p>
+      <p class="muted">{% for h in pilot.episode.caption.hashtags %}#{{ h }} {% endfor %}</p>
+      <details><summary>Telegram-«прокладка»</summary><pre>{{ pilot.episode.caption.telegram_post }}</pre></details>
+      {% endif %}
+
+      <div class="actions">
+        <button id="btn-rebuild">🔄 Пересобрать озвучку</button>
+        <a class="btn" href="{{ pilot.script_json_url }}" download>⬇ script.json</a>
+      </div>
+    </section>
+    {% endif %}
+  </aside>
+</main>
+
+<script id="pilot-data" type="application/json">{% if pilot %}{{ pilot | tojson }}{% else %}null{% endif %}</script>
+<script src="/static/app.js"></script>
+</body>
+</html>

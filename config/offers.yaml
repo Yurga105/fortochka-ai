@@ -25,3 +25,16 @@ offers:
     affiliate_url: https://partner.example.com/ali/gadget?id=7
     promo_code: OKNO7
     notes: "MVP: без deeplink_template — sub_id добавится автоматически"
+  - id: food_delivery_01
+    name: Сервис доставки «Ложка-и-Повар»
+    category: food
+    tags: [food, delivery, household]
+    utp: Любая еда из кафе и магазинов за 15 минут — без очередей и без «гастром закрыт»
+    target_action: Оформить первый заказ по ссылке из описания
+    affiliate_url: https://partner.example.com/food/delivery?id=01
+    promo_code: СНЕГЕРЬ15
+    deeplink_template: "https://partner.example.com/food/delivery?id=01&sub_id={sub_id}"
+    utm_params:
+      utm_source: reels
+      utm_campaign: window_2026_food
+    notes: "Пилот ep001 «Доставка еды из будущего»; заменить на реальную ссылку до публикации"

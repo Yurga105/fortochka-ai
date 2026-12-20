@@ -8,8 +8,9 @@
 9:16, 1080x1920, 20-30 сек): сериал «Окно в 2026» с непрерывным сюжетом и
 нативной интеграцией партнёрских офферов (CPA/CPS).
 
-Лор: герой — Виктор Петрович, работяга из 1993 года (шахтёр/сварщик/
-изобретатель). Серия = проблема 90-х -> окно в 2026 -> тест продукта (оффер)
+Лор: герой — Лёха Снегерьков, работяга из 1993 года (шахтёр/сварщик/
+механик-самоучка); жена Рита и сосед Иваныч — внекадровые персонажи.
+Серия = проблема 90-х -> окно в современность -> тест продукта (оффер)
 -> возвращение на кухню + клиффхэнгер. Каждая серия учитывает память прошлых
 серий, копилку героя и фазу арки (см. src/domain/models.py -> WorldState).
 
@@ -21,12 +22,13 @@
 - src/integrations/affiliate/ — партнёрские CPA-сети: пул офферов и
   deeplink-и (local_yaml — ручной MVP-пул из config/offers.yaml).
 - config/character_bible.yaml — паспорт героя; consistency_locks НЕ менять.
+- src/web/ — локальная витрина пилота (FastAPI): сборщик ep001 + Reels-симулятор.
 
 ## 3. Золотые правила (нарушение = переработка)
 1. Зависимости направлены строго внутрь: domain <- ports <- pipeline;
    adapters и integrations реализуют ports. Импорт `src.adapters.*` и
    `src.integrations.*` разрешён только в `src/pipeline/**`, `src/cli.py`,
-   `src/main.py`, `src/adapters/**`, `src/integrations/**`.
+   `src/main.py`, `src/web/**`, `src/adapters/**`, `src/integrations/**`.
 2. Никаких HTTP-вызовов, SDK и имён вендоров вне `src/adapters/**` и
    `src/integrations/**`. Медиа-вендор = Protocol в `src/ports/` + модуль
    `src/adapters/<family>/<vendor>_adapter.py`; партнёрская CPA-сеть =
@@ -45,7 +47,7 @@
    (артефакты перезаписываются; side effects вне episode запрещены).
 9. Медиа-пути в доменных моделях — относительные (AssetRef.path); в
    абсолютные конвертирует только `src/infra/paths.py`.
-10. Консистентность героя превыше всего: лицо (assets/character/reference/),
+10. Консистентность героя превыше всего: лицо (assets/character/avatar_ref.jpg),
     голос (character_bible.yaml -> voice) и базовая локация залочены.
     Не менять референсы/голос без явного указания владельца репозитория.
 11. Instagram: флаг is_ai_generated=true обязателен. Партнёрская ссылка —
@@ -76,6 +78,11 @@
   (local_yaml и mock — рабочие; admitad/epn — заглушки), registry.affiliate(),
   select_relevant_offer (подбор оффера под фазу арки). Заглушки: sync.py
   (импорт пула в БД) и run() этапа story_engine.
+- Пилот (сверх M0): Серия №1 ep001 «Доставка еды из будущего» — EdgeTTSAdapter
+  (рабочий; boundary=WordBoundary, ретраи), src/web/pilot.py (сборка через
+  реальный affiliate-слой: оффер food_delivery_01 + deeplink), src/web/app.py
+  (FastAPI-витрина, `fortochka web`). Артефакты: storage/artifacts/ep001/.
+  registry.tts() и этапы media_* — по-прежнему заглушки.
 - Порядок milestone: (1) persistence+runner, (2) story engine, (3) media
   audio, (4) media video, (5) composer, (6) publisher.
 - Не реализовывай этапы заранее вне явного запроса пользователя.

@@ -7,7 +7,7 @@ profiles:
     type: edge
     voice: ru-RU-DmitryNeural
     rate: "+0%"
-    format: wav
+    format: mp3
   elevenlabs:
     type: elevenlabs
     model: eleven_multilingual_v2

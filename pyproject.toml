@@ -28,6 +28,8 @@ dependencies = [
     "boto3>=1.34",
     "tenacity>=8.3",
     "python-dotenv>=1.0",
+    "fastapi>=0.111",
+    "uvicorn>=0.30",
 ]
 
 [project.optional-dependencies]
@@ -51,7 +53,7 @@ fortochka = "src.cli:app"
 include = ["src*"]
 
 [tool.setuptools.package-data]
-src = ["py.typed"]
+src = ["py.typed", "web/templates/*.html", "web/static/*"]
 
 [tool.ruff]
 line-length = 100

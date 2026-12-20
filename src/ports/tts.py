@@ -7,7 +7,7 @@ from typing import ClassVar, Protocol
 
 from pydantic import BaseModel, Field
 
-from src.domain.models import AssetRef
+from src.domain.models import AssetRef, WordTiming
 
 
 class TTSResult(BaseModel):
@@ -20,8 +20,18 @@ class TTSResult(BaseModel):
     duration_sec: float = Field(ge=0)
 
 
+class TimedTTSResult(TTSResult):
+    """TTS-результат с пословными таймингами (word boundaries синтеза).
+
+    Тайминги — побочный продукт TTS (edge-tts); позволяют строить субтитры
+    без отдельного STT-прогона, когда синтезатор отдаёт границы слов.
+    """
+
+    word_timings: list[WordTiming] = Field(default_factory=list)
+
+
 class TTSProvider(Protocol):
-    """Контракт TTS: text -> wav. Голос фиксируется character_bible.yaml (voice).
+    """Контракт TTS: text -> mp3/wav. Голос фиксируется character_bible.yaml (voice).
 
     Реализации: src/adapters/tts/* (edge / elevenlabs / xtts / mock).
     """

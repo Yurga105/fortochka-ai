@@ -21,6 +21,7 @@
 flowchart LR
     subgraph delivery["Доставка (entrypoints)"]
         CLI["cli.py / main.py (Typer)"]
+        WEB["web/app.py (FastAPI витрина)"]
     end
     subgraph orchestration["Оркестрация"]
         RUN["pipeline/runner.py"]
@@ -44,6 +45,8 @@ flowchart LR
         FFM["infra/ffmpeg.py"]
     end
     CLI --> RUN
+    WEB --> INT
+    WEB --> ADP
     RUN --> ST
     ST --> CTX
     ST --> PORTS
@@ -68,6 +71,8 @@ flowchart LR
 - `adapters` и `integrations` реализуют `ports`; вендорские SDK/HTTP —
   только в этих двух зонах изоляции (`integrations` — партнёрские CPA-сети).
 - `pipeline` оркестрирует порты и домен; в БД пишет только runner.
+- `web` — delivery-слой локальной витрины пилота: как cli/main, вправе
+  импортировать adapters/integrations; не пишет в БД и не переводит статусы.
 - `infra` — технический фундамент; не знает о пайплайне.
 
 ## 3. Пайплайн серии (state machine эпизода)
@@ -104,7 +109,7 @@ stateDiagram-v2
 | Порт (src/ports/) | Реализации (src/adapters/ + src/integrations/) | Env-выбор | Назначение |
 |-------------------|-----------------------------------------------|-----------|------------|
 | `LLMProvider` | openai / ollama / mock | `LLM_PROVIDER` | сценарий, caption (structured outputs) |
-| `TTSProvider` | edge / elevenlabs / xtts / mock | `TTS_PROVIDER` | озвучка одним голосом |
+| `TTSProvider` | edge (рабочий: mp3 + word boundaries) / elevenlabs / xtts / mock | `TTS_PROVIDER` | озвучка одним голосом |
 | `SubtitleTimingsProvider` | whisper_local / mock | `STT_PROVIDER` | пословные тайминги субтитров |
 | `ImageGenProvider` | comfyui / cloud / mock | `IMAGEGEN_PROVIDER` | кадры с IPAdapter-референсом лица |
 | `LipSyncProvider` | musetalk / mock | `LIPSYNC_PROVIDER` | губы под аудиодорожку |
@@ -136,15 +141,16 @@ stateDiagram-v2
 | `.env` (pydantic-settings) | секреты, выбор провайдеров, `DB_URL` | `infra/settings.py` |
 | `config/app.yaml` | формат эпизода, лимиты, расписание | runner, publisher |
 | `config/offers.yaml` | ручной MVP-пул офферов + deeplink-шаблоны | `integrations/affiliate/local_yaml` |
-| `config/character_bible.yaml` | паспорт героя, лор, consistency_locks | story_engine, промпты |
+| `config/character_bible.yaml` | паспорт героя (Лёха Снегерьков), лор, consistency_locks | story_engine, промпты, src/web |
 | `config/visual_style.yaml` | VHS-грейдинг, субтитры, оверлеи | composer |
 | `config/providers/*.yaml` | параметры профилей вендоров | adapters |
 | `prompts/*.md` | Jinja2-шаблоны промптов LLM | story_engine |
 
 ## 7. Консистентность героя
 
-- **Лицо**: канонические референсы `assets/character/reference/` -> прокидываются
-  в ImageGen (IPAdapter / character reference). Смена = миграция.
+- **Лицо**: эталонный кадр `assets/character/avatar_ref.jpg` (reference_image в
+  библии, lock `face_reference`) -> прокидывается в ImageGen (IPAdapter /
+  character reference). Смена = миграция.
 - **Голос**: `character_bible.yaml -> voice` (профиль + voice id); TTS-результат
   содержит `voice_profile` для аудита.
 - **Сюжет**: `WorldState` (копилка, фаза арки, sliding-window summary последних
@@ -162,13 +168,15 @@ stateDiagram-v2
 
 Python 3.11+ · pydantic v2 · pydantic-settings · httpx · SQLAlchemy 2.0
 (async) + aiosqlite · loguru · typer · Jinja2 · PyYAML · ffmpeg-python ·
-edge-tts · openai · boto3 · tenacity. Dev: pytest, pytest-asyncio, ruff, mypy.
+edge-tts · openai · boto3 · tenacity · fastapi · uvicorn (витрина пилота).
+Dev: pytest, pytest-asyncio, ruff, mypy.
 Локальные модели (optional extra `local`): faster-whisper, imageio-ffmpeg.
 
 ## 10. Дорожная карта
 
 - **M0 (готово)**: скелет — домен, порты, адаптеры-заглушки, конфиги, промпты
-  (+ слой affiliate: ручной local_yaml-пул, подбор оффера, deeplink).
+  (+ слой affiliate: ручной local_yaml-пул, подбор оффера, deeplink; + пилот:
+  EdgeTTSAdapter, сборка ep001, веб-витрина `fortochka web`).
 - **M1**: persistence + runner (реальные БД-репозитории, resume).
 - **M2**: story engine (LLM-генерация сценария по схеме Episode).
 - **M3**: media audio (Edge-TTS + Whisper, srt/ass).
@@ -185,6 +193,7 @@ cp .env.example .env        # по умолчанию все провайдер�
 pytest
 ruff check src tests scripts
 python -m src.cli --help    # CLI фабрики
+fortochka web               # витрина пилота: http://127.0.0.1:8000
 ```
 
 Известное ограничение окружения: ffmpeg и uv могут отсутствовать в PATH —
